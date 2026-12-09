@@ -1,13 +1,22 @@
 #include <iostream>
-#include <iomanip>
 #include <cstring>
-#include <new>
+#include <cstdio>
 #include "ArchivoVehiculo.h"
 #include "ArchivoCliente.h"
 #include "ArchivoVendedor.h"
 #include "ArchivoVenta.h"
-#include "Utiles.h"
 using namespace std;
+
+// Convierte una fecha en un numero AAAAMMDD para poder compararlas
+int fechaNum(Fecha f) {
+  return f.getAnio() * 10000 + f.getMes() * 100 + f.getDia();
+}
+
+void pausar() {
+  cout << endl << "Presione Enter para continuar...";
+  cin.ignore();
+  cin.get();
+}
 
 /* ===================== VEHICULOS ===================== */
 
@@ -29,45 +38,12 @@ void altaVehiculo() {
   }
 }
 
-void listarVehiculos(bool soloDisponibles) {
-  ArchivoVehiculo archivo;
-  int cant = archivo.contarRegistros();
-  int mostrados = 0;
-
-  for (int i = 0; i < cant; i++) {
-    Vehiculo reg = archivo.leer(i);
-    if (reg.getEstado() == true && (!soloDisponibles || reg.getDisponible() == true)) {
-      reg.mostrar();
-      cout << endl;
-      mostrados++;
-    }
-  }
-  if (mostrados == 0) {
-    cout << "No hay vehiculos para mostrar." << endl;
-  }
-}
-
-void consultarVehiculo() {
-  ArchivoVehiculo archivo;
-  char patente[10];
-
-  cout << "Patente: ";
-  leerTexto(patente, 10);
-
-  int pos = archivo.buscarPorPatente(patente);
-  if (pos == -1) {
-    cout << "No existe un vehiculo con esa patente." << endl;
-  } else {
-    Vehiculo reg = archivo.leer(pos);
-    reg.mostrar();
-  }
-}
-
 void bajaVehiculo() {
   ArchivoVehiculo archivo;
+  int id;
 
   cout << "ID del vehiculo a dar de baja: ";
-  int id = leerEntero();
+  cin >> id;
 
   int pos = archivo.buscarPorId(id);
   if (pos == -1) {
@@ -84,26 +60,135 @@ void bajaVehiculo() {
   }
 }
 
+// Si soloDisponibles es true, muestra solo las unidades disponibles
+void listarVehiculos(bool soloDisponibles) {
+  ArchivoVehiculo archivo;
+  int cant = archivo.contarRegistros();
+  int mostrados = 0;
+
+  for (int i = 0; i < cant; i++) {
+    Vehiculo reg = archivo.leer(i);
+    if (reg.getEstado() == true) {
+      if (soloDisponibles == false || reg.getDisponible() == true) {
+        reg.mostrar();
+        cout << endl;
+        mostrados++;
+      }
+    }
+  }
+  if (mostrados == 0) {
+    cout << "No hay vehiculos para mostrar." << endl;
+  }
+}
+
+// criterio 1: ordenado por marca y modelo - criterio 2: ordenado por precio
+void listarVehiculosOrdenados(int criterio) {
+  ArchivoVehiculo archivo;
+  int total = archivo.contarRegistros();
+  int cant = 0;
+
+  for (int i = 0; i < total; i++) {
+    Vehiculo reg = archivo.leer(i);
+    if (reg.getEstado() == true) {
+      cant++;
+    }
+  }
+  if (cant == 0) {
+    cout << "No hay vehiculos para mostrar." << endl;
+    return;
+  }
+
+  Vehiculo *vec = new Vehiculo[cant];
+  if (vec == nullptr) {
+    cout << "No se pudo asignar memoria." << endl;
+    return;
+  }
+
+  int j = 0;
+  for (int i = 0; i < total; i++) {
+    Vehiculo reg = archivo.leer(i);
+    if (reg.getEstado() == true) {
+      vec[j] = reg;
+      j++;
+    }
+  }
+
+  // ordenamiento burbuja
+  for (int i = 0; i < cant - 1; i++) {
+    for (j = 0; j < cant - 1 - i; j++) {
+      bool cambiar = false;
+      if (criterio == 1) {
+        int comparacion = strcmp(vec[j].getMarca(), vec[j + 1].getMarca());
+        if (comparacion == 0) {
+          comparacion = strcmp(vec[j].getModelo(), vec[j + 1].getModelo());
+        }
+        if (comparacion > 0) {
+          cambiar = true;
+        }
+      } else {
+        if (vec[j].getPrecioVenta() > vec[j + 1].getPrecioVenta()) {
+          cambiar = true;
+        }
+      }
+      if (cambiar == true) {
+        Vehiculo aux = vec[j];
+        vec[j] = vec[j + 1];
+        vec[j + 1] = aux;
+      }
+    }
+  }
+
+  for (int i = 0; i < cant; i++) {
+    vec[i].mostrar();
+    cout << endl;
+  }
+
+  delete[] vec;
+}
+
+void consultarVehiculo() {
+  ArchivoVehiculo archivo;
+  char patente[10];
+
+  cout << "Patente: ";
+  cin >> patente;
+
+  int pos = archivo.buscarPorPatente(patente);
+  if (pos == -1) {
+    cout << "No existe un vehiculo con esa patente." << endl;
+  } else {
+    Vehiculo reg = archivo.leer(pos);
+    reg.mostrar();
+  }
+}
+
 void menuVehiculos() {
   int op = -1;
   while (op != 0) {
     cout << endl << "--- VEHICULOS ---" << endl;
     cout << "1. Alta de vehiculo" << endl;
-    cout << "2. Listar vehiculos" << endl;
-    cout << "3. Listar vehiculos disponibles" << endl;
-    cout << "4. Consultar por patente" << endl;
-    cout << "5. Baja de vehiculo" << endl;
+    cout << "2. Baja de vehiculo" << endl;
+    cout << "3. Listar vehiculos" << endl;
+    cout << "4. Listar vehiculos disponibles" << endl;
+    cout << "5. Listar por marca y modelo" << endl;
+    cout << "6. Listar por precio de venta" << endl;
+    cout << "7. Consultar por patente" << endl;
     cout << "0. Volver" << endl;
     cout << "Opcion: ";
-    op = leerEntero();
+    cin >> op;
     cout << endl;
 
     if (op == 1) altaVehiculo();
-    else if (op == 2) listarVehiculos(false);
-    else if (op == 3) listarVehiculos(true);
-    else if (op == 4) consultarVehiculo();
-    else if (op == 5) bajaVehiculo();
-    if (op != 0) pausar();
+    else if (op == 2) bajaVehiculo();
+    else if (op == 3) listarVehiculos(false);
+    else if (op == 4) listarVehiculos(true);
+    else if (op == 5) listarVehiculosOrdenados(1);
+    else if (op == 6) listarVehiculosOrdenados(2);
+    else if (op == 7) consultarVehiculo();
+
+    if (op != 0) {
+      pausar();
+    }
   }
 }
 
@@ -127,22 +212,46 @@ void altaCliente() {
   }
 }
 
-// Listado ordenado alfabeticamente por apellido (vector dinamico + burbujeo)
-void listarClientesOrdenados() {
+void bajaCliente() {
+  ArchivoCliente archivo;
+  int id;
+
+  cout << "ID del cliente a dar de baja: ";
+  cin >> id;
+
+  int pos = archivo.buscarPorId(id);
+  if (pos == -1) {
+    cout << "No existe el cliente." << endl;
+    return;
+  }
+
+  Cliente reg = archivo.leer(pos);
+  reg.setEstado(false);
+  if (archivo.guardar(reg, pos)) {
+    cout << "Cliente dado de baja." << endl;
+  } else {
+    cout << "No se pudo dar de baja." << endl;
+  }
+}
+
+// Listado ordenado alfabeticamente por apellido
+void listarClientes() {
   ArchivoCliente archivo;
   int total = archivo.contarRegistros();
   int cant = 0;
 
   for (int i = 0; i < total; i++) {
     Cliente reg = archivo.leer(i);
-    if (reg.getEstado() == true) cant++;
+    if (reg.getEstado() == true) {
+      cant++;
+    }
   }
   if (cant == 0) {
     cout << "No hay clientes para mostrar." << endl;
     return;
   }
 
-  Cliente *vec = new (nothrow) Cliente[cant];
+  Cliente *vec = new Cliente[cant];
   if (vec == nullptr) {
     cout << "No se pudo asignar memoria." << endl;
     return;
@@ -157,6 +266,7 @@ void listarClientesOrdenados() {
     }
   }
 
+  // ordenamiento burbuja por apellido
   for (int i = 0; i < cant - 1; i++) {
     for (j = 0; j < cant - 1 - i; j++) {
       if (strcmp(vec[j].getApellido(), vec[j + 1].getApellido()) > 0) {
@@ -180,7 +290,7 @@ void consultarCliente() {
   char dni[15];
 
   cout << "DNI o CUIT: ";
-  leerTexto(dni, 15);
+  cin >> dni;
 
   int pos = archivo.buscarPorDni(dni);
   if (pos == -1) {
@@ -191,45 +301,27 @@ void consultarCliente() {
   }
 }
 
-void bajaCliente() {
-  ArchivoCliente archivo;
-
-  cout << "ID del cliente a dar de baja: ";
-  int id = leerEntero();
-
-  int pos = archivo.buscarPorId(id);
-  if (pos == -1) {
-    cout << "No existe el cliente." << endl;
-    return;
-  }
-
-  Cliente reg = archivo.leer(pos);
-  reg.setEstado(false);
-  if (archivo.guardar(reg, pos)) {
-    cout << "Cliente dado de baja." << endl;
-  } else {
-    cout << "No se pudo dar de baja." << endl;
-  }
-}
-
 void menuClientes() {
   int op = -1;
   while (op != 0) {
     cout << endl << "--- CLIENTES ---" << endl;
     cout << "1. Alta de cliente" << endl;
-    cout << "2. Listar clientes (por apellido)" << endl;
-    cout << "3. Consultar por DNI/CUIT" << endl;
-    cout << "4. Baja de cliente" << endl;
+    cout << "2. Baja de cliente" << endl;
+    cout << "3. Listar clientes (por apellido)" << endl;
+    cout << "4. Consultar por DNI/CUIT" << endl;
     cout << "0. Volver" << endl;
     cout << "Opcion: ";
-    op = leerEntero();
+    cin >> op;
     cout << endl;
 
     if (op == 1) altaCliente();
-    else if (op == 2) listarClientesOrdenados();
-    else if (op == 3) consultarCliente();
-    else if (op == 4) bajaCliente();
-    if (op != 0) pausar();
+    else if (op == 2) bajaCliente();
+    else if (op == 3) listarClientes();
+    else if (op == 4) consultarCliente();
+
+    if (op != 0) {
+      pausar();
+    }
   }
 }
 
@@ -248,29 +340,12 @@ void altaVendedor() {
   }
 }
 
-void listarVendedores() {
-  ArchivoVendedor archivo;
-  int cant = archivo.contarRegistros();
-  int mostrados = 0;
-
-  for (int i = 0; i < cant; i++) {
-    Vendedor reg = archivo.leer(i);
-    if (reg.getEstado() == true) {
-      reg.mostrar();
-      cout << endl;
-      mostrados++;
-    }
-  }
-  if (mostrados == 0) {
-    cout << "No hay vendedores para mostrar." << endl;
-  }
-}
-
 void bajaVendedor() {
   ArchivoVendedor archivo;
+  int id;
 
   cout << "Legajo del vendedor a dar de baja: ";
-  int id = leerEntero();
+  cin >> id;
 
   int pos = archivo.buscarPorId(id);
   if (pos == -1) {
@@ -287,22 +362,89 @@ void bajaVendedor() {
   }
 }
 
+// criterio 1: ordenado por apellido - criterio 2: ordenado por fecha de ingreso
+void listarVendedores(int criterio) {
+  ArchivoVendedor archivo;
+  int total = archivo.contarRegistros();
+  int cant = 0;
+
+  for (int i = 0; i < total; i++) {
+    Vendedor reg = archivo.leer(i);
+    if (reg.getEstado() == true) {
+      cant++;
+    }
+  }
+  if (cant == 0) {
+    cout << "No hay vendedores para mostrar." << endl;
+    return;
+  }
+
+  Vendedor *vec = new Vendedor[cant];
+  if (vec == nullptr) {
+    cout << "No se pudo asignar memoria." << endl;
+    return;
+  }
+
+  int j = 0;
+  for (int i = 0; i < total; i++) {
+    Vendedor reg = archivo.leer(i);
+    if (reg.getEstado() == true) {
+      vec[j] = reg;
+      j++;
+    }
+  }
+
+  // ordenamiento burbuja
+  for (int i = 0; i < cant - 1; i++) {
+    for (j = 0; j < cant - 1 - i; j++) {
+      bool cambiar = false;
+      if (criterio == 1) {
+        if (strcmp(vec[j].getApellido(), vec[j + 1].getApellido()) > 0) {
+          cambiar = true;
+        }
+      } else {
+        // el que ingreso primero (fecha menor) va primero
+        if (fechaNum(vec[j].getFechaIngreso()) > fechaNum(vec[j + 1].getFechaIngreso())) {
+          cambiar = true;
+        }
+      }
+      if (cambiar == true) {
+        Vendedor aux = vec[j];
+        vec[j] = vec[j + 1];
+        vec[j + 1] = aux;
+      }
+    }
+  }
+
+  for (int i = 0; i < cant; i++) {
+    vec[i].mostrar();
+    cout << endl;
+  }
+
+  delete[] vec;
+}
+
 void menuVendedores() {
   int op = -1;
   while (op != 0) {
     cout << endl << "--- VENDEDORES ---" << endl;
     cout << "1. Alta de vendedor" << endl;
-    cout << "2. Listar vendedores" << endl;
-    cout << "3. Baja de vendedor" << endl;
+    cout << "2. Baja de vendedor" << endl;
+    cout << "3. Listar por apellido" << endl;
+    cout << "4. Listar por antiguedad" << endl;
     cout << "0. Volver" << endl;
     cout << "Opcion: ";
-    op = leerEntero();
+    cin >> op;
     cout << endl;
 
     if (op == 1) altaVendedor();
-    else if (op == 2) listarVendedores();
-    else if (op == 3) bajaVendedor();
-    if (op != 0) pausar();
+    else if (op == 2) bajaVendedor();
+    else if (op == 3) listarVendedores(1);
+    else if (op == 4) listarVendedores(2);
+
+    if (op != 0) {
+      pausar();
+    }
   }
 }
 
@@ -313,12 +455,14 @@ void registrarVenta() {
   ArchivoCliente archCli;
   ArchivoVendedor archVen;
   ArchivoVenta archVenta;
-  char texto[15];
+  char patente[10];
+  char dni[15];
+  int legajo;
 
-  // Vehiculo (por patente, tiene que estar disponible)
+  // Vehiculo: se busca por patente y tiene que estar disponible
   cout << "Patente del vehiculo: ";
-  leerTexto(texto, 10);
-  int posVeh = archVeh.buscarPorPatente(texto);
+  cin >> patente;
+  int posVeh = archVeh.buscarPorPatente(patente);
   if (posVeh == -1) {
     cout << "No existe el vehiculo." << endl;
     return;
@@ -329,19 +473,19 @@ void registrarVenta() {
     return;
   }
 
-  // Cliente (por DNI/CUIT)
+  // Cliente: se busca por DNI/CUIT
   cout << "DNI o CUIT del cliente: ";
-  leerTexto(texto, 15);
-  int posCli = archCli.buscarPorDni(texto);
+  cin >> dni;
+  int posCli = archCli.buscarPorDni(dni);
   if (posCli == -1) {
     cout << "No existe el cliente. Primero hay que darlo de alta." << endl;
     return;
   }
   Cliente cli = archCli.leer(posCli);
 
-  // Vendedor (por legajo)
+  // Vendedor: se busca por legajo
   cout << "Legajo del vendedor: ";
-  int legajo = leerEntero();
+  cin >> legajo;
   int posVen = archVen.buscarPorId(legajo);
   if (posVen == -1) {
     cout << "No existe el vendedor." << endl;
@@ -356,6 +500,7 @@ void registrarVenta() {
   venta.setIdVendedor(legajo);
 
   if (archVenta.guardar(venta)) {
+    // el vehiculo pasa a "no disponible"
     veh.setDisponible(false);
     archVeh.guardar(veh, posVeh);
     cout << "Venta registrada con ID " << venta.getIdVenta() << endl;
@@ -364,22 +509,145 @@ void registrarVenta() {
   }
 }
 
+// Historico de ventas ordenado cronologicamente
 void listarVentas() {
   ArchivoVenta archivo;
+  int total = archivo.contarRegistros();
+  int cant = 0;
+
+  for (int i = 0; i < total; i++) {
+    Venta reg = archivo.leer(i);
+    if (reg.getEstado() == true) {
+      cant++;
+    }
+  }
+  if (cant == 0) {
+    cout << "No hay ventas para mostrar." << endl;
+    return;
+  }
+
+  Venta *vec = new Venta[cant];
+  if (vec == nullptr) {
+    cout << "No se pudo asignar memoria." << endl;
+    return;
+  }
+
+  int j = 0;
+  for (int i = 0; i < total; i++) {
+    Venta reg = archivo.leer(i);
+    if (reg.getEstado() == true) {
+      vec[j] = reg;
+      j++;
+    }
+  }
+
+  // ordenamiento burbuja por fecha
+  for (int i = 0; i < cant - 1; i++) {
+    for (j = 0; j < cant - 1 - i; j++) {
+      if (fechaNum(vec[j].getFechaVenta()) > fechaNum(vec[j + 1].getFechaVenta())) {
+        Venta aux = vec[j];
+        vec[j] = vec[j + 1];
+        vec[j + 1] = aux;
+      }
+    }
+  }
+
+  for (int i = 0; i < cant; i++) {
+    vec[i].mostrar();
+    cout << endl;
+  }
+
+  delete[] vec;
+}
+
+void consultarVentasPorVendedor() {
+  ArchivoVendedor archVen;
+  ArchivoVenta archivo;
+  int legajo;
+
+  cout << "Legajo del vendedor: ";
+  cin >> legajo;
+
+  int posVen = archVen.buscarPorId(legajo);
+  if (posVen == -1) {
+    cout << "No existe el vendedor." << endl;
+    return;
+  }
+
   int cant = archivo.contarRegistros();
-  int mostradas = 0;
+  int cont = 0;
+  float acu = 0;
 
   for (int i = 0; i < cant; i++) {
     Venta reg = archivo.leer(i);
-    if (reg.getEstado() == true) {
+    if (reg.getEstado() == true && reg.getIdVendedor() == legajo) {
       reg.mostrar();
       cout << endl;
-      mostradas++;
+      cont++;
+      acu += reg.getPrecioFinal();
     }
   }
-  if (mostradas == 0) {
-    cout << "No hay ventas para mostrar." << endl;
+  cout << "Cantidad de ventas: " << cont << " | Total: $" << acu << endl;
+}
+
+void consultarVentasPorCliente() {
+  ArchivoCliente archCli;
+  ArchivoVenta archivo;
+  char dni[15];
+
+  cout << "DNI o CUIT del cliente: ";
+  cin >> dni;
+
+  int posCli = archCli.buscarPorDni(dni);
+  if (posCli == -1) {
+    cout << "No existe el cliente." << endl;
+    return;
   }
+  Cliente cli = archCli.leer(posCli);
+
+  int cant = archivo.contarRegistros();
+  int cont = 0;
+  float acu = 0;
+
+  for (int i = 0; i < cant; i++) {
+    Venta reg = archivo.leer(i);
+    if (reg.getEstado() == true && reg.getIdCliente() == cli.getId()) {
+      reg.mostrar();
+      cout << endl;
+      cont++;
+      acu += reg.getPrecioFinal();
+    }
+  }
+  cout << "Cantidad de compras: " << cont << " | Total: $" << acu << endl;
+}
+
+void consultarVentasPorFechas() {
+  ArchivoVenta archivo;
+  int d, m, a;
+
+  cout << "Fecha desde (dia mes anio): ";
+  cin >> d >> m >> a;
+  Fecha desde(d, m, a);
+
+  cout << "Fecha hasta (dia mes anio): ";
+  cin >> d >> m >> a;
+  Fecha hasta(d, m, a);
+
+  int cant = archivo.contarRegistros();
+  int cont = 0;
+  float acu = 0;
+
+  for (int i = 0; i < cant; i++) {
+    Venta reg = archivo.leer(i);
+    int fecha = fechaNum(reg.getFechaVenta());
+    if (reg.getEstado() == true && fecha >= fechaNum(desde) && fecha <= fechaNum(hasta)) {
+      reg.mostrar();
+      cout << endl;
+      cont++;
+      acu += reg.getPrecioFinal();
+    }
+  }
+  cout << "Cantidad de ventas: " << cont << " | Total: $" << acu << endl;
 }
 
 void menuVentas() {
@@ -387,27 +655,169 @@ void menuVentas() {
   while (op != 0) {
     cout << endl << "--- VENTAS ---" << endl;
     cout << "1. Registrar venta" << endl;
-    cout << "2. Listar ventas" << endl;
+    cout << "2. Listar ventas (por fecha)" << endl;
+    cout << "3. Consultar ventas por vendedor" << endl;
+    cout << "4. Consultar ventas por cliente" << endl;
+    cout << "5. Consultar ventas por rango de fechas" << endl;
     cout << "0. Volver" << endl;
     cout << "Opcion: ";
-    op = leerEntero();
+    cin >> op;
     cout << endl;
 
     if (op == 1) registrarVenta();
     else if (op == 2) listarVentas();
-    if (op != 0) pausar();
+    else if (op == 3) consultarVentasPorVendedor();
+    else if (op == 4) consultarVentasPorCliente();
+    else if (op == 5) consultarVentasPorFechas();
+
+    if (op != 0) {
+      pausar();
+    }
   }
 }
 
 /* ===================== INFORMES ===================== */
 
-void reporteComisiones() {
+// Total facturado en un anio, o en un mes de ese anio
+void informeRecaudacion() {
+  ArchivoVenta archivo;
+  int anio, mes;
+
+  cout << "Anio: ";
+  cin >> anio;
+  cout << "Mes (0 para todo el anio): ";
+  cin >> mes;
+
+  float total = 0;
+  int cont = 0;
+  int cant = archivo.contarRegistros();
+
+  for (int i = 0; i < cant; i++) {
+    Venta reg = archivo.leer(i);
+    if (reg.getEstado() == true && reg.getFechaVenta().getAnio() == anio) {
+      if (mes == 0 || reg.getFechaVenta().getMes() == mes) {
+        total += reg.getPrecioFinal();
+        cont++;
+      }
+    }
+  }
+
+  cout << endl;
+  if (mes == 0) {
+    cout << "RECAUDACION ANUAL " << anio << endl;
+  } else {
+    cout << "RECAUDACION MENSUAL " << mes << "/" << anio << endl;
+  }
+  cout << "Ventas: " << cont << " | Total facturado: $" << total << endl;
+}
+
+// Cantidad de vehiculos vendidos y dinero recaudado por cada vendedor en un anio
+void informeVentasPorVendedor() {
+  ArchivoVendedor archVen;
+  ArchivoVenta archVta;
+  int anio;
+
+  cout << "Anio: ";
+  cin >> anio;
+
+  cout << endl << "VENTAS POR VENDEDOR ENTRE 01/01/" << anio << " AL 31/12/" << anio << endl;
+
+  int cantVen = archVen.contarRegistros();
+  int cantVta = archVta.contarRegistros();
+
+  for (int i = 0; i < cantVen; i++) {
+    Vendedor ven = archVen.leer(i);
+    if (ven.getEstado() == true) {
+      int cantidad = 0;
+      float acu = 0;
+
+      for (int j = 0; j < cantVta; j++) {
+        Venta venta = archVta.leer(j);
+        if (venta.getEstado() == true && venta.getIdVendedor() == ven.getId()
+            && venta.getFechaVenta().getAnio() == anio) {
+          cantidad++;
+          acu += venta.getPrecioFinal();
+        }
+      }
+
+      cout << ven.getApellido() << ", " << ven.getNombre()
+           << " | Vehiculos vendidos: " << cantidad
+           << " | Recaudacion: $" << acu << endl;
+    }
+  }
+}
+
+// Agrupa las ventas por tipo de vehiculo y las ordena de mayor a menor
+void informeTiposMasVendidos() {
+  ArchivoVenta archVta;
+  ArchivoVehiculo archVeh;
+
+  char tipos[50][20];   // tipos distintos encontrados
+  int cantidades[50];   // ventas de cada tipo
+  int n = 0;            // cantidad de tipos encontrados
+
+  int cantVta = archVta.contarRegistros();
+  for (int i = 0; i < cantVta; i++) {
+    Venta venta = archVta.leer(i);
+    if (venta.getEstado() == false) {
+      continue;
+    }
+
+    int posVeh = archVeh.buscarPorId(venta.getIdVehiculo());
+    if (posVeh == -1) {
+      continue;
+    }
+    Vehiculo veh = archVeh.leer(posVeh);
+
+    // busco si el tipo ya esta en la lista
+    int k = 0;
+    while (k < n && strcmp(tipos[k], veh.getTipo()) != 0) {
+      k++;
+    }
+    if (k == n) {
+      strcpy(tipos[n], veh.getTipo());
+      cantidades[n] = 0;
+      n++;
+    }
+    cantidades[k]++;
+  }
+
+  if (n == 0) {
+    cout << "No hay ventas registradas." << endl;
+    return;
+  }
+
+  // ordenamiento burbuja de mayor a menor cantidad
+  for (int i = 0; i < n - 1; i++) {
+    for (int j = 0; j < n - 1 - i; j++) {
+      if (cantidades[j] < cantidades[j + 1]) {
+        char auxTipo[20];
+        strcpy(auxTipo, tipos[j]);
+        strcpy(tipos[j], tipos[j + 1]);
+        strcpy(tipos[j + 1], auxTipo);
+
+        int auxCant = cantidades[j];
+        cantidades[j] = cantidades[j + 1];
+        cantidades[j + 1] = auxCant;
+      }
+    }
+  }
+
+  cout << endl << "TIPOS DE VEHICULOS MAS VENDIDOS" << endl;
+  for (int i = 0; i < n; i++) {
+    cout << i + 1 << ". " << tipos[i] << " | Ventas: " << cantidades[i] << endl;
+  }
+}
+
+// Comisiones que debe cobrar cada vendedor en un mes y anio
+void informeComisiones() {
   ArchivoVendedor archivo;
+  int mes, anio;
 
   cout << "Mes: ";
-  int mes = leerEntero();
+  cin >> mes;
   cout << "Anio: ";
-  int anio = leerEntero();
+  cin >> anio;
 
   float total = 0;
   int cant = archivo.contarRegistros();
@@ -428,44 +838,251 @@ void menuInformes() {
   int op = -1;
   while (op != 0) {
     cout << endl << "--- INFORMES ---" << endl;
-    cout << "1. Comisiones mensuales a pagar" << endl;
-    cout << "2. Recaudacion mensual/anual (pendiente)" << endl;
-    cout << "3. Ventas por vendedor (pendiente)" << endl;
-    cout << "4. Tipos de vehiculos mas vendidos (pendiente)" << endl;
+    cout << "1. Recaudacion mensual/anual" << endl;
+    cout << "2. Ventas por vendedor" << endl;
+    cout << "3. Tipos de vehiculos mas vendidos" << endl;
+    cout << "4. Comisiones mensuales a pagar" << endl;
     cout << "0. Volver" << endl;
     cout << "Opcion: ";
-    op = leerEntero();
+    cin >> op;
     cout << endl;
 
-    if (op == 1) reporteComisiones();
-    else if (op >= 2 && op <= 4) cout << "Todavia no esta desarrollado." << endl;
-    if (op != 0) pausar();
+    if (op == 1) informeRecaudacion();
+    else if (op == 2) informeVentasPorVendedor();
+    else if (op == 3) informeTiposMasVendidos();
+    else if (op == 4) informeComisiones();
+
+    if (op != 0) {
+      pausar();
+    }
   }
 }
 
 /* ===================== CONFIGURACION ===================== */
 
+// Deja un archivo vacio (si no existe, lo crea)
+void vaciarArchivo(const char* nombre) {
+  FILE *p = fopen(nombre, "wb");
+  if (p != NULL) {
+    fclose(p);
+  }
+}
+
+bool existeArchivo(const char* nombre) {
+  FILE *p = fopen(nombre, "rb");
+  if (p == NULL) {
+    return false;
+  }
+  fclose(p);
+  return true;
+}
+
+// Cada funcion copia todos los registros de un archivo a otro.
+// Sirven tanto para el backup (.dat -> .bkp) como para restaurar (.bkp -> .dat).
+void copiarVehiculos(const char* origen, const char* destino) {
+  ArchivoVehiculo archOrigen(origen);
+  ArchivoVehiculo archDestino(destino);
+
+  vaciarArchivo(destino);
+  int cant = archOrigen.contarRegistros();
+  for (int i = 0; i < cant; i++) {
+    Vehiculo reg = archOrigen.leer(i);
+    archDestino.guardar(reg);
+  }
+}
+
+void copiarClientes(const char* origen, const char* destino) {
+  ArchivoCliente archOrigen(origen);
+  ArchivoCliente archDestino(destino);
+
+  vaciarArchivo(destino);
+  int cant = archOrigen.contarRegistros();
+  for (int i = 0; i < cant; i++) {
+    Cliente reg = archOrigen.leer(i);
+    archDestino.guardar(reg);
+  }
+}
+
+void copiarVendedores(const char* origen, const char* destino) {
+  ArchivoVendedor archOrigen(origen);
+  ArchivoVendedor archDestino(destino);
+
+  vaciarArchivo(destino);
+  int cant = archOrigen.contarRegistros();
+  for (int i = 0; i < cant; i++) {
+    Vendedor reg = archOrigen.leer(i);
+    archDestino.guardar(reg);
+  }
+}
+
+void copiarVentas(const char* origen, const char* destino) {
+  ArchivoVenta archOrigen(origen);
+  ArchivoVenta archDestino(destino);
+
+  vaciarArchivo(destino);
+  int cant = archOrigen.contarRegistros();
+  for (int i = 0; i < cant; i++) {
+    Venta reg = archOrigen.leer(i);
+    archDestino.guardar(reg);
+  }
+}
+
+void hacerBackup() {
+  copiarVehiculos("Vehiculos.dat", "Vehiculos.bkp");
+  copiarClientes("Clientes.dat", "Clientes.bkp");
+  copiarVendedores("Vendedores.dat", "Vendedores.bkp");
+  copiarVentas("Ventas.dat", "Ventas.bkp");
+  cout << "Copia de seguridad realizada." << endl;
+}
+
+void restaurarBackup() {
+  if (existeArchivo("Vehiculos.bkp") == false || existeArchivo("Clientes.bkp") == false
+      || existeArchivo("Vendedores.bkp") == false || existeArchivo("Ventas.bkp") == false) {
+    cout << "No hay una copia de seguridad completa. Hay que hacer el backup primero." << endl;
+    return;
+  }
+
+  char resp;
+  cout << "Se van a reemplazar los datos actuales por los de la copia." << endl;
+  cout << "Desea continuar? (S/N): ";
+  cin >> resp;
+  if (resp != 'S' && resp != 's') {
+    cout << "Restauracion cancelada." << endl;
+    return;
+  }
+
+  copiarVehiculos("Vehiculos.bkp", "Vehiculos.dat");
+  copiarClientes("Clientes.bkp", "Clientes.dat");
+  copiarVendedores("Vendedores.bkp", "Vendedores.dat");
+  copiarVentas("Ventas.bkp", "Ventas.dat");
+  cout << "Copia de seguridad restaurada." << endl;
+}
+
+// Exportacion a CSV: archivos de texto con los campos separados por comas
+void exportarVehiculos() {
+  ArchivoVehiculo archivo;
+  FILE *p = fopen("Vehiculos.csv", "w");
+  if (p == NULL) {
+    cout << "No se pudo crear Vehiculos.csv" << endl;
+    return;
+  }
+
+  fprintf(p, "idVehiculo,patente,marca,modelo,anio,tipo,estadoVehiculo,precioVenta,disponible\n");
+  int cant = archivo.contarRegistros();
+  for (int i = 0; i < cant; i++) {
+    Vehiculo reg = archivo.leer(i);
+    if (reg.getEstado() == true) {
+      fprintf(p, "%d,%s,%s,%s,%d,%s,%d,%.2f,%d\n", reg.getIdVehiculo(), reg.getPatente(),
+              reg.getMarca(), reg.getModelo(), reg.getAnio(), reg.getTipo(),
+              reg.getEstadoVehiculo(), reg.getPrecioVenta(), reg.getDisponible());
+    }
+  }
+  fclose(p);
+  cout << "Vehiculos.csv generado." << endl;
+}
+
+void exportarClientes() {
+  ArchivoCliente archivo;
+  FILE *p = fopen("Clientes.csv", "w");
+  if (p == NULL) {
+    cout << "No se pudo crear Clientes.csv" << endl;
+    return;
+  }
+
+  fprintf(p, "idCliente,dniCuit,apellido,nombre,direccion,telefono,email\n");
+  int cant = archivo.contarRegistros();
+  for (int i = 0; i < cant; i++) {
+    Cliente reg = archivo.leer(i);
+    if (reg.getEstado() == true) {
+      // la direccion va entre comillas porque puede tener comas
+      fprintf(p, "%d,%s,%s,%s,\"%s\",%s,%s\n", reg.getId(), reg.getDniCuit(), reg.getApellido(),
+              reg.getNombre(), reg.getDireccion(), reg.getTelefono(), reg.getEmail());
+    }
+  }
+  fclose(p);
+  cout << "Clientes.csv generado." << endl;
+}
+
+void exportarVendedores() {
+  ArchivoVendedor archivo;
+  FILE *p = fopen("Vendedores.csv", "w");
+  if (p == NULL) {
+    cout << "No se pudo crear Vendedores.csv" << endl;
+    return;
+  }
+
+  fprintf(p, "idVendedor,apellido,nombre,fechaIngreso,porcentajeComision\n");
+  int cant = archivo.contarRegistros();
+  for (int i = 0; i < cant; i++) {
+    Vendedor reg = archivo.leer(i);
+    if (reg.getEstado() == true) {
+      Fecha f = reg.getFechaIngreso();
+      fprintf(p, "%d,%s,%s,%d/%d/%d,%.2f\n", reg.getId(), reg.getApellido(), reg.getNombre(),
+              f.getDia(), f.getMes(), f.getAnio(), reg.getPorcentajeComision());
+    }
+  }
+  fclose(p);
+  cout << "Vendedores.csv generado." << endl;
+}
+
+void exportarVentas() {
+  ArchivoVenta archivo;
+  FILE *p = fopen("Ventas.csv", "w");
+  if (p == NULL) {
+    cout << "No se pudo crear Ventas.csv" << endl;
+    return;
+  }
+
+  fprintf(p, "idVenta,idVehiculo,idCliente,idVendedor,fechaVenta,precioFinal\n");
+  int cant = archivo.contarRegistros();
+  for (int i = 0; i < cant; i++) {
+    Venta reg = archivo.leer(i);
+    if (reg.getEstado() == true) {
+      Fecha f = reg.getFechaVenta();
+      fprintf(p, "%d,%d,%d,%d,%d/%d/%d,%.2f\n", reg.getIdVenta(), reg.getIdVehiculo(),
+              reg.getIdCliente(), reg.getIdVendedor(), f.getDia(), f.getMes(), f.getAnio(),
+              reg.getPrecioFinal());
+    }
+  }
+  fclose(p);
+  cout << "Ventas.csv generado." << endl;
+}
+
+void exportarCSV() {
+  exportarVehiculos();
+  exportarClientes();
+  exportarVendedores();
+  exportarVentas();
+}
+
 void menuConfiguracion() {
   int op = -1;
   while (op != 0) {
     cout << endl << "--- CONFIGURACION ---" << endl;
-    cout << "1. Copia de seguridad (pendiente)" << endl;
-    cout << "2. Restaurar copia de seguridad (pendiente)" << endl;
-    cout << "3. Exportar a CSV (pendiente)" << endl;
+    cout << "1. Copia de seguridad" << endl;
+    cout << "2. Restaurar copia de seguridad" << endl;
+    cout << "3. Exportar a CSV" << endl;
     cout << "0. Volver" << endl;
     cout << "Opcion: ";
-    op = leerEntero();
+    cin >> op;
     cout << endl;
 
-    if (op >= 1 && op <= 3) cout << "Todavia no esta desarrollado." << endl;
-    if (op != 0) pausar();
+    if (op == 1) hacerBackup();
+    else if (op == 2) restaurarBackup();
+    else if (op == 3) exportarCSV();
+
+    if (op != 0) {
+      pausar();
+    }
   }
 }
 
 /* ===================== MENU PRINCIPAL ===================== */
 
 int main() {
-  cout << fixed << setprecision(2);
+  // para que los montos grandes se vean como 24000000.00 y no como 2.4e+07
+  cout << fixed;
+  cout.precision(2);
 
   int op = -1;
   while (op != 0) {
@@ -478,7 +1095,7 @@ int main() {
     cout << "6. Configuracion" << endl;
     cout << "0. Salir" << endl;
     cout << "Opcion: ";
-    op = leerEntero();
+    cin >> op;
 
     if (op == 1) menuVehiculos();
     else if (op == 2) menuClientes();
