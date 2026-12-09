@@ -1,67 +1,74 @@
 #include <iostream>
 #include <cstring>
 #include "Cliente.h"
-#include "Utiles.h"
 using namespace std;
 
 Cliente::Cliente() {
-  dniCuit[0] = '\0';
-  direccion[0] = '\0';
-  telefono[0] = '\0';
-  email[0] = '\0';
+  strcpy(dniCuit, "");
+  strcpy(direccion, "");
+  strcpy(telefono, "");
+  strcpy(email, "");
 }
 
 void Cliente::setDniCuit(const char* dni) {
-  strncpy(dniCuit, dni, 14);
-  dniCuit[14] = '\0';
+  strcpy(dniCuit, dni);
 }
 
 void Cliente::setDireccion(const char* dir) {
-  strncpy(direccion, dir, 59);
-  direccion[59] = '\0';
+  strcpy(direccion, dir);
 }
 
 void Cliente::setTelefono(const char* tel) {
-  strncpy(telefono, tel, 19);
-  telefono[19] = '\0';
+  strcpy(telefono, tel);
 }
 
 void Cliente::setEmail(const char* mail) {
-  strncpy(email, mail, 49);
-  email[49] = '\0';
+  strcpy(email, mail);
 }
 
-const char* Cliente::getDniCuit() { return dniCuit; }
-const char* Cliente::getDireccion() { return direccion; }
-const char* Cliente::getTelefono() { return telefono; }
-const char* Cliente::getEmail() { return email; }
+const char* Cliente::getDniCuit() {
+  return dniCuit;
+}
 
-// El ID se asigna desde el menu (no se pide aca)
+const char* Cliente::getDireccion() {
+  return direccion;
+}
+
+const char* Cliente::getTelefono() {
+  return telefono;
+}
+
+const char* Cliente::getEmail() {
+  return email;
+}
+
+// El ID no se pide aca: lo asigna el menu antes de guardar
 void Cliente::cargar() {
   char aux[60];
 
   cout << "DNI o CUIT: ";
-  leerTexto(aux, 15);
+  cin >> aux;
   setDniCuit(aux);
 
   cout << "Apellido: ";
-  leerTexto(aux, 40);
+  cin >> aux;
   setApellido(aux);
 
   cout << "Nombre: ";
-  leerTexto(aux, 40);
+  cin >> aux;
   setNombre(aux);
 
   cout << "Direccion: ";
-  leerTexto(aux, 60);
+  cin.ignore();
+  cin.getline(aux, 60);
   setDireccion(aux);
 
   cout << "Telefono: ";
-  leerTexto(aux, 20);
+  cin >> aux;
   setTelefono(aux);
 
   cout << "Email: ";
-  leerTexto(aux, 50);
+  cin >> aux;
   setEmail(aux);
 
   estado = true;

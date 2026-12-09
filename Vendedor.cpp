@@ -1,19 +1,29 @@
 #include <iostream>
 #include "Vendedor.h"
 #include "ArchivoVenta.h"
-#include "Utiles.h"
 using namespace std;
 
 Vendedor::Vendedor() {
   porcentajeComision = 0;
 }
 
-void Vendedor::setFechaIngreso(Fecha f) { fechaIngreso = f; }
-void Vendedor::setPorcentajeComision(float porc) { porcentajeComision = porc; }
+void Vendedor::setFechaIngreso(Fecha f) {
+  fechaIngreso = f;
+}
 
-Fecha Vendedor::getFechaIngreso() { return fechaIngreso; }
-float Vendedor::getPorcentajeComision() { return porcentajeComision; }
+void Vendedor::setPorcentajeComision(float porc) {
+  porcentajeComision = porc;
+}
 
+Fecha Vendedor::getFechaIngreso() {
+  return fechaIngreso;
+}
+
+float Vendedor::getPorcentajeComision() {
+  return porcentajeComision;
+}
+
+// Suma las comisiones de las ventas de este vendedor en el mes y anio indicados
 float Vendedor::calcularComisionMensual(int mes, int anio) {
   ArchivoVenta archivo;
   float acu = 0;
@@ -30,27 +40,25 @@ float Vendedor::calcularComisionMensual(int mes, int anio) {
   return acu;
 }
 
-// El ID se asigna desde el menu (no se pide aca)
+// El ID no se pide aca: lo asigna el menu antes de guardar
 void Vendedor::cargar() {
   char aux[40];
+  int d, m, a;
 
   cout << "Apellido: ";
-  leerTexto(aux, 40);
+  cin >> aux;
   setApellido(aux);
 
   cout << "Nombre: ";
-  leerTexto(aux, 40);
+  cin >> aux;
   setNombre(aux);
 
-  cout << "Fecha de ingreso" << endl;
-  fechaIngreso = leerFecha();
+  cout << "Fecha de ingreso (dia mes anio): ";
+  cin >> d >> m >> a;
+  fechaIngreso = Fecha(d, m, a);
 
-  cout << "Porcentaje de comision (0 a 100): ";
-  porcentajeComision = leerFloat();
-  while (porcentajeComision < 0 || porcentajeComision > 100) {
-    cout << "Debe estar entre 0 y 100: ";
-    porcentajeComision = leerFloat();
-  }
+  cout << "Porcentaje de comision (ejemplo 3.5): ";
+  cin >> porcentajeComision;
 
   estado = true;
 }

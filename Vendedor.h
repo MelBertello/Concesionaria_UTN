@@ -15,7 +15,7 @@ public:
   Fecha getFechaIngreso();
   float getPorcentajeComision();
 
-  // Suma de comisiones de las ventas del vendedor en un mes y anio
+  // Metodo agregado para el reporte mensual solicitado
   float calcularComisionMensual(int mes, int anio);
 
   void cargar();

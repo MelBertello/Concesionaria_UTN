@@ -1,94 +1,133 @@
 #include <iostream>
 #include <cstring>
 #include "Vehiculo.h"
-#include "Utiles.h"
 using namespace std;
 
 Vehiculo::Vehiculo() {
   idVehiculo = 0;
-  patente[0] = '\0';
-  marca[0] = '\0';
-  modelo[0] = '\0';
+  strcpy(patente, "");
+  strcpy(marca, "");
+  strcpy(modelo, "");
   anio = 0;
-  tipo[0] = '\0';
+  strcpy(tipo, "");
   estadoVehiculo = 1;
   precioVenta = 0;
   disponible = true;
   estado = true;
 }
 
-void Vehiculo::setIdVehiculo(int id) { idVehiculo = id; }
+void Vehiculo::setIdVehiculo(int id) {
+  idVehiculo = id;
+}
 
 void Vehiculo::setPatente(const char* pat) {
-  strncpy(patente, pat, 9);
-  patente[9] = '\0';
+  strcpy(patente, pat);
 }
 
 void Vehiculo::setMarca(const char* mar) {
-  strncpy(marca, mar, 29);
-  marca[29] = '\0';
+  strcpy(marca, mar);
 }
 
 void Vehiculo::setModelo(const char* mod) {
-  strncpy(modelo, mod, 29);
-  modelo[29] = '\0';
+  strcpy(modelo, mod);
 }
 
-void Vehiculo::setAnio(int a) { anio = a; }
+void Vehiculo::setAnio(int a) {
+  anio = a;
+}
 
 void Vehiculo::setTipo(const char* t) {
-  strncpy(tipo, t, 19);
-  tipo[19] = '\0';
+  strcpy(tipo, t);
 }
 
-void Vehiculo::setEstadoVehiculo(int estVeh) { estadoVehiculo = estVeh; }
-void Vehiculo::setPrecioVenta(float precio) { precioVenta = precio; }
-void Vehiculo::setDisponible(bool disp) { disponible = disp; }
-void Vehiculo::setEstado(bool est) { estado = est; }
+void Vehiculo::setEstadoVehiculo(int estVeh) {
+  estadoVehiculo = estVeh;
+}
 
-int Vehiculo::getIdVehiculo() { return idVehiculo; }
-const char* Vehiculo::getPatente() { return patente; }
-const char* Vehiculo::getMarca() { return marca; }
-const char* Vehiculo::getModelo() { return modelo; }
-int Vehiculo::getAnio() { return anio; }
-const char* Vehiculo::getTipo() { return tipo; }
-int Vehiculo::getEstadoVehiculo() { return estadoVehiculo; }
-float Vehiculo::getPrecioVenta() { return precioVenta; }
-bool Vehiculo::getDisponible() { return disponible; }
-bool Vehiculo::getEstado() { return estado; }
+void Vehiculo::setPrecioVenta(float precio) {
+  precioVenta = precio;
+}
 
-// El ID se asigna desde el menu (no se pide aca)
+void Vehiculo::setDisponible(bool disp) {
+  disponible = disp;
+}
+
+void Vehiculo::setEstado(bool est) {
+  estado = est;
+}
+
+int Vehiculo::getIdVehiculo() {
+  return idVehiculo;
+}
+
+const char* Vehiculo::getPatente() {
+  return patente;
+}
+
+const char* Vehiculo::getMarca() {
+  return marca;
+}
+
+const char* Vehiculo::getModelo() {
+  return modelo;
+}
+
+int Vehiculo::getAnio() {
+  return anio;
+}
+
+const char* Vehiculo::getTipo() {
+  return tipo;
+}
+
+int Vehiculo::getEstadoVehiculo() {
+  return estadoVehiculo;
+}
+
+float Vehiculo::getPrecioVenta() {
+  return precioVenta;
+}
+
+bool Vehiculo::getDisponible() {
+  return disponible;
+}
+
+bool Vehiculo::getEstado() {
+  return estado;
+}
+
+// El ID no se pide aca: lo asigna el menu antes de guardar
 void Vehiculo::cargar() {
   char aux[30];
 
   cout << "Patente: ";
-  leerTexto(aux, 10);
+  cin >> aux;
   setPatente(aux);
 
   cout << "Marca: ";
-  leerTexto(aux, 30);
+  cin >> aux;
   setMarca(aux);
 
   cout << "Modelo: ";
-  leerTexto(aux, 30);
+  cin >> aux;
   setModelo(aux);
 
   cout << "Anio de fabricacion: ";
-  anio = leerEntero();
+  cin >> anio;
 
   cout << "Tipo (auto, camioneta, etc.): ";
-  leerTexto(aux, 20);
+  cin >> aux;
   setTipo(aux);
 
   cout << "Estado (1: Nuevo, 2: Usado): ";
-  estadoVehiculo = leerEntero();
+  cin >> estadoVehiculo;
   while (estadoVehiculo != 1 && estadoVehiculo != 2) {
     cout << "Ingrese 1 o 2: ";
-    estadoVehiculo = leerEntero();
+    cin >> estadoVehiculo;
   }
 
   cout << "Precio de venta: ";
-  precioVenta = leerFloat();
+  cin >> precioVenta;
 
   disponible = true;
   estado = true;
@@ -99,7 +138,15 @@ void Vehiculo::mostrar() {
   cout << "Patente: " << patente << endl;
   cout << "Vehiculo: " << marca << " " << modelo << " (" << anio << ")" << endl;
   cout << "Tipo: " << tipo << endl;
-  cout << "Estado: " << (estadoVehiculo == 1 ? "Nuevo" : "Usado") << endl;
+  if (estadoVehiculo == 1) {
+    cout << "Estado: Nuevo" << endl;
+  } else {
+    cout << "Estado: Usado" << endl;
+  }
   cout << "Precio de venta: $" << precioVenta << endl;
-  cout << "Disponible: " << (disponible ? "Si" : "No") << endl;
+  if (disponible == true) {
+    cout << "Disponible: Si" << endl;
+  } else {
+    cout << "Disponible: No" << endl;
+  }
 }

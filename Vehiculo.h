@@ -11,7 +11,7 @@ private:
   int estadoVehiculo; // 1: Nuevo, 2: Usado
   float precioVenta;
   bool disponible;
-  bool estado; // false: baja logica
+  bool estado;        // false: baja logica
 public:
   Vehiculo();
 

@@ -1,6 +1,5 @@
 #include <iostream>
 #include "Venta.h"
-#include "Utiles.h"
 using namespace std;
 
 Venta::Venta() {
@@ -12,30 +11,73 @@ Venta::Venta() {
   estado = true;
 }
 
-void Venta::setIdVenta(int id) { idVenta = id; }
-void Venta::setIdVehiculo(int idVeh) { idVehiculo = idVeh; }
-void Venta::setIdCliente(int idCli) { idCliente = idCli; }
-void Venta::setIdVendedor(int idVen) { idVendedor = idVen; }
-void Venta::setFechaVenta(Fecha f) { fechaVenta = f; }
-void Venta::setPrecioFinal(float precio) { precioFinal = precio; }
-void Venta::setEstado(bool est) { estado = est; }
+void Venta::setIdVenta(int id) {
+  idVenta = id;
+}
 
-int Venta::getIdVenta() { return idVenta; }
-int Venta::getIdVehiculo() { return idVehiculo; }
-int Venta::getIdCliente() { return idCliente; }
-int Venta::getIdVendedor() { return idVendedor; }
-Fecha Venta::getFechaVenta() { return fechaVenta; }
-float Venta::getPrecioFinal() { return precioFinal; }
-bool Venta::getEstado() { return estado; }
+void Venta::setIdVehiculo(int idVeh) {
+  idVehiculo = idVeh;
+}
+
+void Venta::setIdCliente(int idCli) {
+  idCliente = idCli;
+}
+
+void Venta::setIdVendedor(int idVen) {
+  idVendedor = idVen;
+}
+
+void Venta::setFechaVenta(Fecha f) {
+  fechaVenta = f;
+}
+
+void Venta::setPrecioFinal(float precio) {
+  precioFinal = precio;
+}
+
+void Venta::setEstado(bool est) {
+  estado = est;
+}
+
+int Venta::getIdVenta() {
+  return idVenta;
+}
+
+int Venta::getIdVehiculo() {
+  return idVehiculo;
+}
+
+int Venta::getIdCliente() {
+  return idCliente;
+}
+
+int Venta::getIdVendedor() {
+  return idVendedor;
+}
+
+Fecha Venta::getFechaVenta() {
+  return fechaVenta;
+}
+
+float Venta::getPrecioFinal() {
+  return precioFinal;
+}
+
+bool Venta::getEstado() {
+  return estado;
+}
 
 // Pide solo fecha y precio final. Los IDs de vehiculo, cliente y vendedor
-// se asignan desde el menu, una vez validado que existan.
+// los asigna el menu (registrarVenta) despues de validar que existan.
 void Venta::cargar() {
-  cout << "Fecha de la venta" << endl;
-  fechaVenta = leerFecha();
+  int d, m, a;
+
+  cout << "Fecha de la venta (dia mes anio): ";
+  cin >> d >> m >> a;
+  fechaVenta = Fecha(d, m, a);
 
   cout << "Precio final acordado: ";
-  precioFinal = leerFloat();
+  cin >> precioFinal;
 
   estado = true;
 }
