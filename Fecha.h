@@ -17,4 +17,5 @@ public:
   int getAnio();
 
   void mostrar();
+  static bool EsValida(int d,int m,int a);
 };

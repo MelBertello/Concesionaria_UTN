@@ -60,6 +60,38 @@ void bajaVehiculo() {
   }
 }
 
+void modificarVehiculo() {
+  ArchivoVehiculo archivo;
+  int id;
+
+  cout << "ID del vehiculo a modificar: ";
+  cin >> id;
+
+  int pos = archivo.buscarPorId(id);
+  if (pos == -1) {
+    cout << "No existe el vehiculo." << endl;
+    return;
+  }
+
+  Vehiculo reg = archivo.leer(pos);
+  if (reg.getEstado() == false) {
+    cout << "El vehiculo esta dado de baja." << endl;
+    return;
+  }
+
+  float nuevoPrecio;
+  cout << "Precio actual: $" << reg.getPrecioVenta() << endl;
+  cout << "Nuevo precio de venta: ";
+  cin >> nuevoPrecio;
+
+  reg.setPrecioVenta(nuevoPrecio);
+  if (archivo.guardar(reg, pos)) {
+    cout << "Precio modificado con exito." << endl;
+  } else {
+    cout << "No se pudo modificar el vehiculo." << endl;
+  }
+}
+
 // Si soloDisponibles es true, muestra solo las unidades disponibles
 void listarVehiculos(bool soloDisponibles) {
   ArchivoVehiculo archivo;
@@ -161,6 +193,66 @@ void consultarVehiculo() {
     reg.mostrar();
   }
 }
+void filtrarVehiculosDisponibles() {
+  ArchivoVehiculo archivo;
+  int criterio;
+
+  cout << "Filtrar disponibles por:" << endl;
+  cout << "1. Marca" << endl;
+  cout << "2. Tipo de vehiculo" << endl;
+  cout << "3. Rango de precio" << endl;
+  cout << "Opcion: ";
+  cin >> criterio;
+
+  char texto[30];
+  float precioMin = 0, precioMax = 0;
+
+  if (criterio == 1) {
+    cout << "Ingrese la marca: ";
+    cin.ignore();
+    cin.getline(texto, 30);
+  } else if (criterio == 2) {
+    cout << "Ingrese el tipo (auto, camioneta, etc.): ";
+    cin.ignore();
+    cin.getline(texto, 30);
+  } else if (criterio == 3) {
+    cout << "Precio minimo: ";
+    cin >> precioMin;
+    cout << "Precio maximo: ";
+    cin >> precioMax;
+  } else {
+    cout << "Opcion invalida." << endl;
+    return;
+  }
+
+  int cant = archivo.contarRegistros();
+  int mostrados = 0;
+  cout << endl;
+
+  for (int i = 0; i < cant; i++) {
+    Vehiculo reg = archivo.leer(i);
+    if (reg.getEstado() == true && reg.getDisponible() == true) {
+      bool coincide = false;
+      if (criterio == 1 && strcmp(reg.getMarca(), texto) == 0) {
+        coincide = true;
+      } else if (criterio == 2 && strcmp(reg.getTipo(), texto) == 0) {
+        coincide = true;
+      } else if (criterio == 3 && reg.getPrecioVenta() >= precioMin && reg.getPrecioVenta() <= precioMax) {
+        coincide = true;
+      }
+
+      if (coincide == true) {
+        reg.mostrar();
+        cout << endl;
+        mostrados++;
+      }
+    }
+  }
+
+  if (mostrados == 0) {
+    cout << "No se encontraron vehiculos disponibles con ese criterio." << endl;
+  }
+}
 
 void menuVehiculos() {
   int op = -1;
@@ -173,6 +265,8 @@ void menuVehiculos() {
     cout << "5. Listar por marca y modelo" << endl;
     cout << "6. Listar por precio de venta" << endl;
     cout << "7. Consultar por patente" << endl;
+    cout << "8. Modificar precio de vehiculo" << endl;
+    cout << "9. Filtrar vehiculos disponibles" << endl;
     cout << "0. Volver" << endl;
     cout << "Opcion: ";
     cin >> op;
@@ -185,6 +279,8 @@ void menuVehiculos() {
     else if (op == 5) listarVehiculosOrdenados(1);
     else if (op == 6) listarVehiculosOrdenados(2);
     else if (op == 7) consultarVehiculo();
+    else if (op == 8) modificarVehiculo();
+    else if (op == 9) filtrarVehiculosDisponibles();
 
     if (op != 0) {
       pausar();
@@ -231,6 +327,44 @@ void bajaCliente() {
     cout << "Cliente dado de baja." << endl;
   } else {
     cout << "No se pudo dar de baja." << endl;
+  }
+}
+
+void modificarCliente() {
+  ArchivoCliente archivo;
+  int id;
+
+  cout << "ID del cliente a modificar: ";
+  cin >> id;
+
+  int pos = archivo.buscarPorId(id);
+  if (pos == -1) {
+    cout << "No existe el cliente." << endl;
+    return;
+  }
+
+  Cliente reg = archivo.leer(pos);
+  if (reg.getEstado() == false) {
+    cout << "El cliente esta dado de baja." << endl;
+    return;
+  }
+
+  char tel[20], mail[50];
+  cout << "Telefono actual: " << reg.getTelefono() << endl;
+  cout << "Nuevo telefono: ";
+  cin.ignore();
+  cin.getline(tel, 20);
+
+  cout << "Email actual: " << reg.getEmail() << endl;
+  cout << "Nuevo email: ";
+  cin.getline(mail, 50);
+
+  reg.setTelefono(tel);
+  reg.setEmail(mail);
+  if (archivo.guardar(reg, pos)) {
+    cout << "Cliente modificado con exito." << endl;
+  } else {
+    cout << "No se pudo modificar el cliente." << endl;
   }
 }
 
@@ -309,6 +443,7 @@ void menuClientes() {
     cout << "2. Baja de cliente" << endl;
     cout << "3. Listar clientes (por apellido)" << endl;
     cout << "4. Consultar por DNI/CUIT" << endl;
+    cout << "5. Modificar datos de contacto" << endl;
     cout << "0. Volver" << endl;
     cout << "Opcion: ";
     cin >> op;
@@ -318,6 +453,7 @@ void menuClientes() {
     else if (op == 2) bajaCliente();
     else if (op == 3) listarClientes();
     else if (op == 4) consultarCliente();
+    else if (op == 5) modificarCliente();
 
     if (op != 0) {
       pausar();
@@ -359,6 +495,38 @@ void bajaVendedor() {
     cout << "Vendedor dado de baja." << endl;
   } else {
     cout << "No se pudo dar de baja." << endl;
+  }
+}
+
+void modificarVendedor() {
+  ArchivoVendedor archivo;
+  int id;
+
+  cout << "Legajo del vendedor a modificar: ";
+  cin >> id;
+
+  int pos = archivo.buscarPorId(id);
+  if (pos == -1) {
+    cout << "No existe el vendedor." << endl;
+    return;
+  }
+
+  Vendedor reg = archivo.leer(pos);
+  if (reg.getEstado() == false) {
+    cout << "El vendedor esta dado de baja." << endl;
+    return;
+  }
+
+  float nuevaComision;
+  cout << "Comision actual: " << reg.getPorcentajeComision() << "%" << endl;
+  cout << "Nuevo porcentaje de comision: ";
+  cin >> nuevaComision;
+
+  reg.setPorcentajeComision(nuevaComision);
+  if (archivo.guardar(reg, pos)) {
+    cout << "Comision modificada con exito." << endl;
+  } else {
+    cout << "No se pudo modificar el vendedor." << endl;
   }
 }
 
@@ -432,6 +600,7 @@ void menuVendedores() {
     cout << "2. Baja de vendedor" << endl;
     cout << "3. Listar por apellido" << endl;
     cout << "4. Listar por antiguedad" << endl;
+    cout << "5. Modificar porcentaje de comision" << endl;
     cout << "0. Volver" << endl;
     cout << "Opcion: ";
     cin >> op;
@@ -441,6 +610,7 @@ void menuVendedores() {
     else if (op == 2) bajaVendedor();
     else if (op == 3) listarVendedores(1);
     else if (op == 4) listarVendedores(2);
+    else if (op == 5) modificarVendedor();
 
     if (op != 0) {
       pausar();
