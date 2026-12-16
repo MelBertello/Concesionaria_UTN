@@ -6,7 +6,8 @@ private:
   int mes;
   int anio;
 public:
-  Fecha(int d = 1, int m = 1, int a = 2026);
+    Fecha();
+  Fecha(int d, int m, int a);
 
   void setDia(int d);
   void setMes(int m);
@@ -17,5 +18,6 @@ public:
   int getAnio();
 
   void mostrar();
+  static Fecha obtenerFechaActual();
   static bool EsValida(int d,int m,int a);
 };

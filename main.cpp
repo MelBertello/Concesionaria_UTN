@@ -23,13 +23,17 @@ void pausar() {
 void altaVehiculo() {
   ArchivoVehiculo archivo;
   Vehiculo reg;
+  char patente[10];
 
-  reg.cargar();
-  if (archivo.buscarPorPatente(reg.getPatente()) != -1) {
+  cout << "Patente: ";
+  cin >> patente;
+
+  if (archivo.buscarPorPatente(patente) != -1) {
     cout << "Ya existe un vehiculo con esa patente." << endl;
     return;
   }
 
+  reg.cargar(patente);
   reg.setIdVehiculo(archivo.contarRegistros() + 1);
   if (archivo.guardar(reg)) {
     cout << "Vehiculo guardado con ID " << reg.getIdVehiculo() << endl;
@@ -44,6 +48,12 @@ void bajaVehiculo() {
 
   cout << "ID del vehiculo a dar de baja: ";
   cin >> id;
+  if (cin.fail()) {
+    cin.clear();
+    cin.ignore(1000, '\n');
+    cout << "ID invalido." << endl;
+    return;
+  }
 
   int pos = archivo.buscarPorId(id);
   if (pos == -1) {
@@ -52,11 +62,32 @@ void bajaVehiculo() {
   }
 
   Vehiculo reg = archivo.leer(pos);
-  reg.setEstado(false);
-  if (archivo.guardar(reg, pos)) {
-    cout << "Vehiculo dado de baja." << endl;
+  if (reg.getEstado() == false) {
+    cout << "El vehiculo ya esta dado de baja." << endl;
+    return;
+  }
+
+  cout << endl;
+  reg.mostrar();
+  cout << endl;
+
+  char resp;
+  cout << "Confirma la baja de este vehiculo? (S/N): ";
+  cin >> resp;
+  while (resp != 'S' && resp != 's' && resp != 'N' && resp != 'n') {
+    cout << "Opcion invalida. Ingrese S o N: ";
+    cin >> resp;
+  }
+
+  if (resp == 'S' || resp == 's') {
+    reg.setEstado(false);
+    if (archivo.guardar(reg, pos)) {
+      cout << "Vehiculo dado de baja." << endl;
+    } else {
+      cout << "No se pudo dar de baja." << endl;
+    }
   } else {
-    cout << "No se pudo dar de baja." << endl;
+    cout << "Baja cancelada." << endl;
   }
 }
 
@@ -66,6 +97,12 @@ void modificarVehiculo() {
 
   cout << "ID del vehiculo a modificar: ";
   cin >> id;
+  if (cin.fail()) {
+    cin.clear();
+    cin.ignore(1000, '\n');
+    cout << "ID invalido." << endl;
+    return;
+  }
 
   int pos = archivo.buscarPorId(id);
   if (pos == -1) {
@@ -83,6 +120,12 @@ void modificarVehiculo() {
   cout << "Precio actual: $" << reg.getPrecioVenta() << endl;
   cout << "Nuevo precio de venta: ";
   cin >> nuevoPrecio;
+  while (cin.fail() || nuevoPrecio <= 0) {
+    cin.clear();
+    cin.ignore(1000, '\n');
+    cout << "Precio invalido. Ingrese un monto mayor a 0: ";
+    cin >> nuevoPrecio;
+  }
 
   reg.setPrecioVenta(nuevoPrecio);
   if (archivo.guardar(reg, pos)) {
@@ -193,6 +236,7 @@ void consultarVehiculo() {
     reg.mostrar();
   }
 }
+
 void filtrarVehiculosDisponibles() {
   ArchivoVehiculo archivo;
   int criterio;
@@ -201,25 +245,76 @@ void filtrarVehiculosDisponibles() {
   cout << "1. Marca" << endl;
   cout << "2. Tipo de vehiculo" << endl;
   cout << "3. Rango de precio" << endl;
+  cout << "4. Rango de kilometros" << endl;
   cout << "Opcion: ";
   cin >> criterio;
+  if (cin.fail()) {
+    cin.clear();
+    cin.ignore(1000, '\n');
+    cout << "Opcion invalida." << endl;
+    return;
+  }
 
   char texto[30];
   float precioMin = 0, precioMax = 0;
+  int kmMin = 0, kmMax = 0;
 
   if (criterio == 1) {
     cout << "Ingrese la marca: ";
     cin.ignore();
     cin.getline(texto, 30);
   } else if (criterio == 2) {
-    cout << "Ingrese el tipo (auto, camioneta, etc.): ";
-    cin.ignore();
-    cin.getline(texto, 30);
+    int opTipo;
+    cout << "Tipo (1: Auto, 2: Camioneta, 3: SUV, 4: Utilitario, 5: Moto, 6: Coupe): ";
+    cin >> opTipo;
+    while (cin.fail() || opTipo < 1 || opTipo > 6) {
+      cin.clear();
+      cin.ignore(1000, '\n');
+      cout << "Ingrese un numero del 1 al 6: ";
+      cin >> opTipo;
+    }
+    switch (opTipo) {
+      case 1: strcpy(texto, "Auto"); break;
+      case 2: strcpy(texto, "Camioneta"); break;
+      case 3: strcpy(texto, "SUV"); break;
+      case 4: strcpy(texto, "Utilitario"); break;
+      case 5: strcpy(texto, "Moto"); break;
+      case 6: strcpy(texto, "Coupe"); break;
+    }
   } else if (criterio == 3) {
     cout << "Precio minimo: ";
     cin >> precioMin;
+    while (cin.fail() || precioMin < 0) {
+      cin.clear();
+      cin.ignore(1000, '\n');
+      cout << "Ingrese un monto mayor o igual a 0: ";
+      cin >> precioMin;
+    }
     cout << "Precio maximo: ";
     cin >> precioMax;
+    while (cin.fail() || precioMax < precioMin) {
+      cin.clear();
+      cin.ignore(1000, '\n');
+      cout << "El maximo debe ser mayor o igual al minimo: ";
+      cin >> precioMax;
+    }
+  } else if (criterio == 4) {
+    cout << "Kilometros minimos: ";
+    cin >> kmMin;
+    while (cin.fail() || kmMin < 0) {
+      cin.clear();
+      cin.ignore(1000, '\n');
+      cout << "Ingrese un valor mayor o igual a 0: ";
+      cin >> kmMin;
+    }
+    cout << "Kilometros maximos: ";
+    cin >> kmMax;
+    while (cin.fail() || kmMax < kmMin) {
+      cin.clear();
+      cin.ignore(1000, '\n');
+      cout << "El maximo debe ser mayor o igual al minimo: ";
+      cin >> kmMax;
+    }
   } else {
     cout << "Opcion invalida." << endl;
     return;
@@ -238,6 +333,8 @@ void filtrarVehiculosDisponibles() {
       } else if (criterio == 2 && strcmp(reg.getTipo(), texto) == 0) {
         coincide = true;
       } else if (criterio == 3 && reg.getPrecioVenta() >= precioMin && reg.getPrecioVenta() <= precioMax) {
+        coincide = true;
+      } else if (criterio == 4 && reg.getKilometros() >= kmMin && reg.getKilometros() <= kmMax) {
         coincide = true;
       }
 
@@ -504,6 +601,12 @@ void modificarVendedor() {
 
   cout << "Legajo del vendedor a modificar: ";
   cin >> id;
+  if (cin.fail()) {
+    cin.clear();
+    cin.ignore(1000, '\n');
+    cout << "Legajo invalido." << endl;
+    return;
+  }
 
   int pos = archivo.buscarPorId(id);
   if (pos == -1) {
@@ -521,6 +624,12 @@ void modificarVendedor() {
   cout << "Comision actual: " << reg.getPorcentajeComision() << "%" << endl;
   cout << "Nuevo porcentaje de comision: ";
   cin >> nuevaComision;
+  while (cin.fail() || nuevaComision < 0 || nuevaComision >= 100) {
+    cin.clear();
+    cin.ignore(1000, '\n');
+    cout << "Comision invalida. Ingrese un valor entre 0 y menor a 100: ";
+    cin >> nuevaComision;
+  }
 
   reg.setPorcentajeComision(nuevaComision);
   if (archivo.guardar(reg, pos)) {
@@ -848,17 +957,32 @@ void menuVentas() {
 
 /* ===================== INFORMES ===================== */
 
-// Total facturado en un anio, o en un mes de ese anio
+// Total facturado en un anio, o en un mes de ese anio (bruto y neto)
 void informeRecaudacion() {
   ArchivoVenta archivo;
+  ArchivoVendedor archVen;
   int anio, mes;
 
   cout << "Anio: ";
   cin >> anio;
+  while (cin.fail() || anio < 1900 || anio > Fecha::obtenerFechaActual().getAnio()) {
+    cin.clear();
+    cin.ignore(1000, '\n');
+    cout << "Anio invalido. Ingrese nuevamente: ";
+    cin >> anio;
+  }
+
   cout << "Mes (0 para todo el anio): ";
   cin >> mes;
+  while (cin.fail() || mes < 0 || mes > 12) {
+    cin.clear();
+    cin.ignore(1000, '\n');
+    cout << "Mes invalido. Ingrese un valor entre 0 y 12: ";
+    cin >> mes;
+  }
 
-  float total = 0;
+  float totalBruto = 0;
+  float totalComisiones = 0;
   int cont = 0;
   int cant = archivo.contarRegistros();
 
@@ -866,11 +990,20 @@ void informeRecaudacion() {
     Venta reg = archivo.leer(i);
     if (reg.getEstado() == true && reg.getFechaVenta().getAnio() == anio) {
       if (mes == 0 || reg.getFechaVenta().getMes() == mes) {
-        total += reg.getPrecioFinal();
+        float monto = reg.getPrecioFinal();
+        totalBruto += monto;
+
+        int posVen = archVen.buscarPorId(reg.getIdVendedor());
+        if (posVen != -1) {
+          Vendedor ven = archVen.leer(posVen);
+          totalComisiones += monto * ven.getPorcentajeComision() / 100;
+        }
         cont++;
       }
     }
   }
+
+  float totalNeto = totalBruto - totalComisiones;
 
   cout << endl;
   if (mes == 0) {
@@ -878,7 +1011,10 @@ void informeRecaudacion() {
   } else {
     cout << "RECAUDACION MENSUAL " << mes << "/" << anio << endl;
   }
-  cout << "Ventas: " << cont << " | Total facturado: $" << total << endl;
+  cout << "Ventas: " << cont << endl;
+  cout << "Recaudacion bruta: $" << totalBruto << endl;
+  cout << "Comisiones: -$" << totalComisiones << endl;
+  cout << "Recaudacion neta: $" << totalNeto << endl;
 }
 
 // Cantidad de vehiculos vendidos y dinero recaudado por cada vendedor en un anio
@@ -1137,14 +1273,14 @@ void exportarVehiculos() {
     return;
   }
 
-  fprintf(p, "idVehiculo,patente,marca,modelo,anio,tipo,estadoVehiculo,precioVenta,disponible\n");
+  fprintf(p, "idVehiculo,patente,marca,modelo,anio,tipo,estadoVehiculo,kilometros,precioVenta,disponible\n");
   int cant = archivo.contarRegistros();
   for (int i = 0; i < cant; i++) {
     Vehiculo reg = archivo.leer(i);
     if (reg.getEstado() == true) {
-      fprintf(p, "%d,%s,%s,%s,%d,%s,%d,%.2f,%d\n", reg.getIdVehiculo(), reg.getPatente(),
+      fprintf(p, "%d,%s,%s,%s,%d,%s,%d,%d,%.2f,%d\n", reg.getIdVehiculo(), reg.getPatente(),
               reg.getMarca(), reg.getModelo(), reg.getAnio(), reg.getTipo(),
-              reg.getEstadoVehiculo(), reg.getPrecioVenta(), reg.getDisponible());
+              reg.getEstadoVehiculo(), reg.getKilometros(), reg.getPrecioVenta(), reg.getDisponible());
     }
   }
   fclose(p);
