@@ -7,6 +7,31 @@
 #include "ArchivoVenta.h"
 using namespace std;
 
+// Lee un numero entero. Si el usuario escribe letras, vuelve a pedirlo
+int leerEntero() {
+  int n;
+  cin >> n;
+  while (cin.fail()) {
+    cin.clear();
+    cin.ignore(1000, '\n');
+    cout << "Valor invalido. Ingrese un numero: ";
+    cin >> n;
+  }
+  return n;
+}
+
+// Pide confirmacion (S/N). Devuelve true si la respuesta es S
+bool confirmar(const char* mensaje) {
+  char resp;
+  cout << mensaje << " (S/N): ";
+  cin >> resp;
+  while (resp != 'S' && resp != 's' && resp != 'N' && resp != 'n') {
+    cout << "Opcion invalida. Ingrese S o N: ";
+    cin >> resp;
+  }
+  return resp == 'S' || resp == 's';
+}
+
 // Convierte una fecha en un numero AAAAMMDD para poder compararlas
 int fechaNum(Fecha f) {
   return f.getAnio() * 10000 + f.getMes() * 100 + f.getDia();
@@ -35,6 +60,16 @@ void altaVehiculo() {
 
   reg.cargar(patente);
   reg.setIdVehiculo(archivo.contarRegistros() + 1);
+
+  cout << endl;
+  reg.mostrar();
+  cout << endl;
+
+  if (confirmar("Confirma el alta de este vehiculo?") == false) {
+    cout << "Alta cancelada." << endl;
+    return;
+  }
+
   if (archivo.guardar(reg)) {
     cout << "Vehiculo guardado con ID " << reg.getIdVehiculo() << endl;
   } else {
@@ -47,13 +82,7 @@ void bajaVehiculo() {
   int id;
 
   cout << "ID del vehiculo a dar de baja: ";
-  cin >> id;
-  if (cin.fail()) {
-    cin.clear();
-    cin.ignore(1000, '\n');
-    cout << "ID invalido." << endl;
-    return;
-  }
+  id = leerEntero();
 
   int pos = archivo.buscarPorId(id);
   if (pos == -1) {
@@ -71,15 +100,7 @@ void bajaVehiculo() {
   reg.mostrar();
   cout << endl;
 
-  char resp;
-  cout << "Confirma la baja de este vehiculo? (S/N): ";
-  cin >> resp;
-  while (resp != 'S' && resp != 's' && resp != 'N' && resp != 'n') {
-    cout << "Opcion invalida. Ingrese S o N: ";
-    cin >> resp;
-  }
-
-  if (resp == 'S' || resp == 's') {
+  if (confirmar("Confirma la baja de este vehiculo?")) {
     reg.setEstado(false);
     if (archivo.guardar(reg, pos)) {
       cout << "Vehiculo dado de baja." << endl;
@@ -96,13 +117,7 @@ void modificarVehiculo() {
   int id;
 
   cout << "ID del vehiculo a modificar: ";
-  cin >> id;
-  if (cin.fail()) {
-    cin.clear();
-    cin.ignore(1000, '\n');
-    cout << "ID invalido." << endl;
-    return;
-  }
+  id = leerEntero();
 
   int pos = archivo.buscarPorId(id);
   if (pos == -1) {
@@ -366,7 +381,7 @@ void menuVehiculos() {
     cout << "9. Filtrar vehiculos disponibles" << endl;
     cout << "0. Volver" << endl;
     cout << "Opcion: ";
-    cin >> op;
+    op = leerEntero();
     cout << endl;
 
     if (op == 1) altaVehiculo();
@@ -398,6 +413,16 @@ void altaCliente() {
   }
 
   reg.setId(archivo.contarRegistros() + 1);
+
+  cout << endl;
+  reg.mostrar();
+  cout << endl;
+
+  if (confirmar("Confirma el alta de este cliente?") == false) {
+    cout << "Alta cancelada." << endl;
+    return;
+  }
+
   if (archivo.guardar(reg)) {
     cout << "Cliente guardado con ID " << reg.getId() << endl;
   } else {
@@ -410,7 +435,7 @@ void bajaCliente() {
   int id;
 
   cout << "ID del cliente a dar de baja: ";
-  cin >> id;
+  id = leerEntero();
 
   int pos = archivo.buscarPorId(id);
   if (pos == -1) {
@@ -419,11 +444,20 @@ void bajaCliente() {
   }
 
   Cliente reg = archivo.leer(pos);
-  reg.setEstado(false);
-  if (archivo.guardar(reg, pos)) {
-    cout << "Cliente dado de baja." << endl;
+
+  cout << endl;
+  reg.mostrar();
+  cout << endl;
+
+  if (confirmar("Confirma la baja de este cliente?")) {
+    reg.setEstado(false);
+    if (archivo.guardar(reg, pos)) {
+      cout << "Cliente dado de baja." << endl;
+    } else {
+      cout << "No se pudo dar de baja." << endl;
+    }
   } else {
-    cout << "No se pudo dar de baja." << endl;
+    cout << "Baja cancelada." << endl;
   }
 }
 
@@ -432,7 +466,7 @@ void modificarCliente() {
   int id;
 
   cout << "ID del cliente a modificar: ";
-  cin >> id;
+  id = leerEntero();
 
   int pos = archivo.buscarPorId(id);
   if (pos == -1) {
@@ -543,7 +577,7 @@ void menuClientes() {
     cout << "5. Modificar datos de contacto" << endl;
     cout << "0. Volver" << endl;
     cout << "Opcion: ";
-    cin >> op;
+    op = leerEntero();
     cout << endl;
 
     if (op == 1) altaCliente();
@@ -578,7 +612,7 @@ void bajaVendedor() {
   int id;
 
   cout << "Legajo del vendedor a dar de baja: ";
-  cin >> id;
+  id = leerEntero();
 
   int pos = archivo.buscarPorId(id);
   if (pos == -1) {
@@ -587,11 +621,20 @@ void bajaVendedor() {
   }
 
   Vendedor reg = archivo.leer(pos);
-  reg.setEstado(false);
-  if (archivo.guardar(reg, pos)) {
-    cout << "Vendedor dado de baja." << endl;
+
+  cout << endl;
+  reg.mostrar();
+  cout << endl;
+
+  if (confirmar("Confirma la baja de este vendedor?")) {
+    reg.setEstado(false);
+    if (archivo.guardar(reg, pos)) {
+      cout << "Vendedor dado de baja." << endl;
+    } else {
+      cout << "No se pudo dar de baja." << endl;
+    }
   } else {
-    cout << "No se pudo dar de baja." << endl;
+    cout << "Baja cancelada." << endl;
   }
 }
 
@@ -600,13 +643,7 @@ void modificarVendedor() {
   int id;
 
   cout << "Legajo del vendedor a modificar: ";
-  cin >> id;
-  if (cin.fail()) {
-    cin.clear();
-    cin.ignore(1000, '\n');
-    cout << "Legajo invalido." << endl;
-    return;
-  }
+  id = leerEntero();
 
   int pos = archivo.buscarPorId(id);
   if (pos == -1) {
@@ -712,7 +749,7 @@ void menuVendedores() {
     cout << "5. Modificar porcentaje de comision" << endl;
     cout << "0. Volver" << endl;
     cout << "Opcion: ";
-    cin >> op;
+    op = leerEntero();
     cout << endl;
 
     if (op == 1) altaVendedor();
@@ -764,7 +801,7 @@ void registrarVenta() {
 
   // Vendedor: se busca por legajo
   cout << "Legajo del vendedor: ";
-  cin >> legajo;
+  legajo = leerEntero();
   int posVen = archVen.buscarPorId(legajo);
   if (posVen == -1) {
     cout << "No existe el vendedor." << endl;
@@ -845,7 +882,7 @@ void consultarVentasPorVendedor() {
   int legajo;
 
   cout << "Legajo del vendedor: ";
-  cin >> legajo;
+  legajo = leerEntero();
 
   int posVen = archVen.buscarPorId(legajo);
   if (posVen == -1) {
@@ -906,10 +943,22 @@ void consultarVentasPorFechas() {
 
   cout << "Fecha desde (dia mes anio): ";
   cin >> d >> m >> a;
+  while (cin.fail() || !Fecha::EsValida(d, m, a)) {
+    cin.clear();
+    cin.ignore(1000, '\n');
+    cout << "Fecha invalida o futura. Ingrese nuevamente (dia mes anio): ";
+    cin >> d >> m >> a;
+  }
   Fecha desde(d, m, a);
 
   cout << "Fecha hasta (dia mes anio): ";
   cin >> d >> m >> a;
+  while (cin.fail() || !Fecha::EsValida(d, m, a)) {
+    cin.clear();
+    cin.ignore(1000, '\n');
+    cout << "Fecha invalida o futura. Ingrese nuevamente (dia mes anio): ";
+    cin >> d >> m >> a;
+  }
   Fecha hasta(d, m, a);
 
   int cant = archivo.contarRegistros();
@@ -940,7 +989,7 @@ void menuVentas() {
     cout << "5. Consultar ventas por rango de fechas" << endl;
     cout << "0. Volver" << endl;
     cout << "Opcion: ";
-    cin >> op;
+    op = leerEntero();
     cout << endl;
 
     if (op == 1) registrarVenta();
@@ -1025,6 +1074,12 @@ void informeVentasPorVendedor() {
 
   cout << "Anio: ";
   cin >> anio;
+  while (cin.fail() || anio < 1900 || anio > Fecha::obtenerFechaActual().getAnio()) {
+    cin.clear();
+    cin.ignore(1000, '\n');
+    cout << "Anio invalido. Ingrese nuevamente: ";
+    cin >> anio;
+  }
 
   cout << endl << "VENTAS POR VENDEDOR ENTRE 01/01/" << anio << " AL 31/12/" << anio << endl;
 
@@ -1122,8 +1177,21 @@ void informeComisiones() {
 
   cout << "Mes: ";
   cin >> mes;
+  while (cin.fail() || mes < 1 || mes > 12) {
+    cin.clear();
+    cin.ignore(1000, '\n');
+    cout << "Mes invalido. Ingrese un valor entre 1 y 12: ";
+    cin >> mes;
+  }
+
   cout << "Anio: ";
   cin >> anio;
+  while (cin.fail() || anio < 1900 || anio > Fecha::obtenerFechaActual().getAnio()) {
+    cin.clear();
+    cin.ignore(1000, '\n');
+    cout << "Anio invalido. Ingrese nuevamente: ";
+    cin >> anio;
+  }
 
   float total = 0;
   int cant = archivo.contarRegistros();
@@ -1150,7 +1218,7 @@ void menuInformes() {
     cout << "4. Comisiones mensuales a pagar" << endl;
     cout << "0. Volver" << endl;
     cout << "Opcion: ";
-    cin >> op;
+    op = leerEntero();
     cout << endl;
 
     if (op == 1) informeRecaudacion();
@@ -1248,11 +1316,8 @@ void restaurarBackup() {
     return;
   }
 
-  char resp;
   cout << "Se van a reemplazar los datos actuales por los de la copia." << endl;
-  cout << "Desea continuar? (S/N): ";
-  cin >> resp;
-  if (resp != 'S' && resp != 's') {
+  if (confirmar("Desea continuar?") == false) {
     cout << "Restauracion cancelada." << endl;
     return;
   }
@@ -1370,7 +1435,7 @@ void menuConfiguracion() {
     cout << "3. Exportar a CSV" << endl;
     cout << "0. Volver" << endl;
     cout << "Opcion: ";
-    cin >> op;
+    op = leerEntero();
     cout << endl;
 
     if (op == 1) hacerBackup();
@@ -1401,7 +1466,7 @@ int main() {
     cout << "6. Configuracion" << endl;
     cout << "0. Salir" << endl;
     cout << "Opcion: ";
-    cin >> op;
+    op = leerEntero();
 
     if (op == 1) menuVehiculos();
     else if (op == 2) menuClientes();
